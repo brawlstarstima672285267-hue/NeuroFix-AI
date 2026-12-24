@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neurofix AI</title>
+<style>
+body{background:#090d18;color:white;font-family:Arial;text-align:center;padding:25px}
+h1{color:#7195ff}
+main{max-width:650px;margin:50px auto}
+#chat{height:55vh;overflow:auto;text-align:left;background:#151e30;padding:15px;border-radius:15px}
+input{width:65%;padding:15px;border-radius:10px;border:0}
+button{padding:15px;background:#557cff;color:white;border:0;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Neurofix AI</h1>
+<p>Твій особистий AI-помічник</p>
+<div id="chat"></div><br>
+<input id="message" placeholder="Напиши повідомлення">
+<button onclick="send()">Надіслати</button>
+</main>
+<script>
+async function send(){
+ const input=document.getElementById("message");
+ const chat=document.getElementById("chat");
+ const message=input.value.trim();
+ if(!message)return;
+ chat.innerHTML += "<p><b>Ти:</b> "+escapeText(message)+"</p>";
+ input.value="";
+ try{
+  const r=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message})
+  });
+  const d=await r.json();
+  chat.innerHTML += "<p><b>Neurofix:</b> "+escapeText(d.reply||d.error||"Помилка")+"</p>";
+ }catch(e){
+  chat.innerHTML += "<p>Не вдалося зв'язатися із сервером.</p>";
+ }
+ chat.scrollTop=chat.scrollHeight;
+}
+function escapeText(s){
+ const d=document.createElement("div");
+ d.textContent=s;
+ return d.innerHTML;
+}
+</script>
+</body>
+</html>
